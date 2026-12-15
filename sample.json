@@ -1,0 +1,46 @@
+{
+  "verdict": "repeat_candidate",
+  "network": "eip155:8453",
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "payer": "0xc533bf5268a2f64adde58dce380651f70aa92d7a",
+  "recipient": "0xdc59fa7b64988b846e76ec9849bb68f889071506",
+  "unitUSDC": "0.001656",
+  "totalUSDC": "0.003312",
+  "count": 2,
+  "transactions": 2,
+  "checkedAt": "2026-12-14T19:55:07.936Z",
+  "window": {
+    "center": "2026-08-09T00:13:29.000Z",
+    "radiusSeconds": 30,
+    "first": 49722516,
+    "firstHash": "0xf34fcdc2e1af864601fb9314c13957dece3839cb31c7983aaeaa98b12f53f187",
+    "last": 49722546,
+    "lastHash": "0x7c5488eb3e2e95a794dbb1bfce656a8545341a0725bef6c6a02e0d2939e90569"
+  },
+  "verification": {
+    "providers": 2,
+    "finality": "finalized",
+    "successfulReceipts": 2
+  },
+  "matches": [
+    {
+      "tx": "0x370c722ecb7d9937f87589ef3c46c6a166cd496bd1fcf095d6416c00c8025001",
+      "logIndex": 244,
+      "height": 49722531,
+      "blockHash": "0xd34bfe63dc07736cf51ed7ddf5b47e9e8f280086fa3e526442fa438aaa926d88",
+      "time": "2026-08-09T00:13:29.000Z",
+      "offsetMs": 0,
+      "explorer": "https://basescan.org/tx/0x370c722ecb7d9937f87589ef3c46c6a166cd496bd1fcf095d6416c00c8025001"
+    },
+    {
+      "tx": "0x842e5dbca0bec39a0d1a8d0da99901b9c805e18c7a56a8ae4b8b24e687f11604",
+      "logIndex": 460,
+      "height": 49722540,
+      "blockHash": "0x3d169a02d03bae94e0c47b1b76d7c5cb6a9c775890a536f63e61e823141203f3",
+      "time": "2026-08-09T00:13:47.000Z",
+      "offsetMs": 18000,
+      "explorer": "https://basescan.org/tx/0x842e5dbca0bec39a0d1a8d0da99901b9c805e18c7a56a8ae4b8b24e687f11604"
+    }
+  ],
+  "interpretation": "Counts equal native USDC transfers between these wallets in this window. Check order IDs and delivery separately. This report cannot establish intent, refunds or whether a new payment is safe."
+}
