@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info:
+  title: GitHub Status · Consumer example
+  version: "2026-12-24"
+  description: Tracepair's local example for checking a saved response.
+servers:
+  - url: https://www.githubstatus.com
+paths:
+  /api/v2/status.json:
+    get:
+      operationId: getStatus
+      summary: Read the overall GitHub service status
+      responses:
+        "200":
+          description: Page metadata and the combined service status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [page, status]
+                properties:
+                  page:
+                    type: object
+                    required: [updated_at]
+                    properties:
+                      updated_at:
+                        type: string
+                        description: Source timestamp, distinct from the time of the request.
+                      time_zone:
+                        type: string
+                        description: Optional for consumers. Observed in the captured response.
+                  status:
+                    type: object
+                    required: [indicator, description]
+                    properties:
+                      indicator:
+                        type: string
+                        enum: [none, minor, major, critical]
+                      description:
+                        type: string
+              example:
+                page:
+                  updated_at: "2026-12-24T19:39:01.914Z"
+                  time_zone: Etc/UTC
+                status:
+                  indicator: none
+                  description: All Systems Operational
+        default:
+          description: Record the HTTP status and retry later. Treat service health as unknown.

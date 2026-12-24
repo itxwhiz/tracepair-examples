@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "GitHub Status API checks · Tracepair First Call",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the three read-only requests in Postman or Newman. This collection tests the API response format, including valid outage and empty-list cases. See the console for the check time and source timestamp. Recorded examples show one observation on 24 December 2026. Independent review by whiz. API guide https://www.githubstatus.com/api"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('HTTP response is 200', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "pm.test('Content-Type is application/json', function () {",
+          "    const type = pm.response.headers.get('Content-Type') || '';",
+          "    pm.expect(type.split(';')[0].trim().toLowerCase()).to.equal('application/json');",
+          "});",
+          "pm.test('JSON identifies the GitHub status page', function () {",
+          "    const page = pm.response.json().page;",
+          "    pm.expect(page).to.be.an('object');",
+          "    pm.expect(page.id).to.equal('kctbh9vrtdwd');",
+          "});",
+          "pm.test('Page update is a timestamp with a time zone', function () {",
+          "    const value = pm.response.json().page.updated_at;",
+          "    pm.expect(value).to.be.a('string');",
+          "    pm.expect(value).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/);",
+          "    pm.expect(Number.isFinite(Date.parse(value))).to.equal(true);",
+          "    console.log('Observed at', new Date().toISOString(), 'Page update', value);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Overall status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://www.githubstatus.com/api/v2/status.json",
+          "protocol": "https",
+          "host": [
+            "www",
+            "githubstatus",
+            "com"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "status.json"
+          ]
+        },
+        "description": "Read the indicator for automation and display the description to a user. A reported outage is a valid response."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status has a documented indicator', function () {",
+              "    const indicator = pm.response.json().status.indicator;",
+              "    pm.expect(indicator).to.be.oneOf(['none', 'minor', 'major', 'critical']);",
+              "    console.log('Indicator', indicator);",
+              "});",
+              "pm.test('Status has a readable description', function () {",
+              "    const text = pm.response.json().status.description;",
+              "    pm.expect(text).to.be.a('string');",
+              "    pm.expect(text.trim()).to.not.equal('');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Public response on 24 December 2026",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://www.githubstatus.com/api/v2/status.json",
+              "protocol": "https",
+              "host": [
+                "www",
+                "githubstatus",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "status.json"
+              ]
+            },
+            "description": "Read the indicator for automation and display the description to a user. A reported outage is a valid response."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\n  \"page\": {\n    \"id\": \"kctbh9vrtdwd\",\n    \"name\": \"GitHub\",\n    \"url\": \"https://www.githubstatus.com\",\n    \"time_zone\": \"Etc/UTC\",\n    \"updated_at\": \"2026-12-24T21:14:10.298Z\"\n  },\n  \"status\": {\n    \"indicator\": \"none\",\n    \"description\": \"All Systems Operational\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Unresolved incidents",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://www.githubstatus.com/api/v2/incidents/unresolved.json",
+          "protocol": "https",
+          "host": [
+            "www",
+            "githubstatus",
+            "com"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "incidents",
+            "unresolved.json"
+          ]
+        },
+        "description": "A successful response can contain an empty list. Match incidents across observations by ID."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('The incidents field is an array', function () {",
+              "    pm.expect(pm.response.json().incidents).to.be.an('array');",
+              "});",
+              "pm.test('Each listed entry has an ID and an active state', function () {",
+              "    const entries = pm.response.json().incidents;",
+              "    pm.expect(entries).to.be.an('array');",
+              "    entries.forEach(function (entry, index) {",
+              "        pm.expect(entry.id, 'id at row ' + index).to.be.a('string').and.not.empty;",
+              "        pm.expect(entry.status, 'status at row ' + index).to.be.oneOf([\"investigating\",\"identified\",\"monitoring\"]);",
+              "    });",
+              "    console.log('incidents', entries.length);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Public response on 24 December 2026",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://www.githubstatus.com/api/v2/incidents/unresolved.json",
+              "protocol": "https",
+              "host": [
+                "www",
+                "githubstatus",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "incidents",
+                "unresolved.json"
+              ]
+            },
+            "description": "A successful response can contain an empty list. Match incidents across observations by ID."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\n  \"page\": {\n    \"id\": \"kctbh9vrtdwd\",\n    \"name\": \"GitHub\",\n    \"url\": \"https://www.githubstatus.com\",\n    \"time_zone\": \"Etc/UTC\",\n    \"updated_at\": \"2026-12-24T21:14:10.298Z\"\n  },\n  \"incidents\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "Active maintenance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://www.githubstatus.com/api/v2/scheduled-maintenances/active.json",
+          "protocol": "https",
+          "host": [
+            "www",
+            "githubstatus",
+            "com"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "scheduled-maintenances",
+            "active.json"
+          ]
+        },
+        "description": "Count work in progress or verification. Future maintenance belongs to the upcoming feed."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('The scheduled_maintenances field is an array', function () {",
+              "    pm.expect(pm.response.json().scheduled_maintenances).to.be.an('array');",
+              "});",
+              "pm.test('Each listed entry has an ID and an active state', function () {",
+              "    const entries = pm.response.json().scheduled_maintenances;",
+              "    pm.expect(entries).to.be.an('array');",
+              "    entries.forEach(function (entry, index) {",
+              "        pm.expect(entry.id, 'id at row ' + index).to.be.a('string').and.not.empty;",
+              "        pm.expect(entry.status, 'status at row ' + index).to.be.oneOf([\"in_progress\",\"verifying\"]);",
+              "    });",
+              "    console.log('scheduled_maintenances', entries.length);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Public response on 24 December 2026",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://www.githubstatus.com/api/v2/scheduled-maintenances/active.json",
+              "protocol": "https",
+              "host": [
+                "www",
+                "githubstatus",
+                "com"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "scheduled-maintenances",
+                "active.json"
+              ]
+            },
+            "description": "Count work in progress or verification. Future maintenance belongs to the upcoming feed."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\n  \"page\": {\n    \"id\": \"kctbh9vrtdwd\",\n    \"name\": \"GitHub\",\n    \"url\": \"https://www.githubstatus.com\",\n    \"time_zone\": \"Etc/UTC\",\n    \"updated_at\": \"2026-12-24T21:14:10.298Z\"\n  },\n  \"scheduled_maintenances\": []\n}"
+        }
+      ]
+    }
+  ]
+}
